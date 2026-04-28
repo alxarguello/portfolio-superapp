@@ -1,0 +1,26 @@
+{
+  "name": "superapp-rn-bundles",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OTA-updateable RN bundles for the SuperApp demo (sendmoney, payment, shop, trading). Each child workspace ships an index.js that registers screens with React Native's AppRegistry.",
+  "workspaces": [
+    "sendmoney",
+    "payment",
+    "shop",
+    "trading"
+  ],
+  "scripts": {
+    "bundle": "../scripts/build-bundles.sh",
+    "sign": "../scripts/sign-bundles.sh",
+    "test": "echo \"Bundle TS is type-checked via each workspace's tsconfig. Wire up jest in Phase 13 if needed.\""
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/react": "^18.2.0",
+    "@types/react-native": "^0.73.0"
+  },
+  "dependencies": {
+    "react": "18.2.0",
+    "react-native": "0.74.0"
+  }
+}

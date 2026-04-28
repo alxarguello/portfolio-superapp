@@ -1,0 +1,32 @@
+{
+  "bundles": {
+    "sendmoney": {
+      "bundleId": "sendmoney",
+      "version": 2,
+      "bundleUrl": "ota/sendmoney_v2.bundle",
+      "signatureUrl": "ota/sendmoney_v2.bundle.sig",
+      "sha256": "e13c9b4d0585631d180b77c99f6cc85e9c4af18e5a7777bcf29855f8a831c763"
+    },
+    "payment": {
+      "bundleId": "payment",
+      "version": 2,
+      "bundleUrl": "ota/payment_v2.bundle",
+      "signatureUrl": "ota/payment_v2.bundle.sig",
+      "sha256": "62b97e9bb956be4ccb712be0206edd944be4ebb6e3a8d7ef36a24d5fd2022725"
+    },
+    "shop": {
+      "bundleId": "shop",
+      "version": 2,
+      "bundleUrl": "ota/shop_v2.bundle",
+      "signatureUrl": "ota/shop_v2.bundle.sig",
+      "sha256": "914966c2f6f8a41ecea27825dee6df734dfb2d9b6c105579a2f3419bcd40a6b0"
+    },
+    "trading": {
+      "bundleId": "trading",
+      "version": 2,
+      "bundleUrl": "ota/trading_v2.bundle",
+      "signatureUrl": "ota/trading_v2.bundle.sig",
+      "sha256": "16cf0c7ae63b824ecf45b09d2d829346c7151ac87f2ab06c124b64922c675d67"
+    }
+  }
+}

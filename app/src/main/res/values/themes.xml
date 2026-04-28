@@ -1,0 +1,5 @@
+<resources>
+    <!-- Base application theme (Material 3). Used only as the splash/startup theme.
+         Compose applies AppTheme at runtime. -->
+    <style name="Theme.Superappdemo" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

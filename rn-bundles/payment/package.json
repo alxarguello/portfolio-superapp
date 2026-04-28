@@ -1,0 +1,6 @@
+{
+  "name": "@superapp/bundle-payment",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js"
+}

@@ -1,0 +1,34 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Per-module build outputs (Gradle creates one in every module)
+**/build/
+
+# Claude Code session state — never publish
+.claude/
+
+# Kotlin daemon caches
+.kotlin/
+
+# JS / RN tooling
+node_modules/
+
+# Local environment files
+.env
+.env.*
+
+# Rolling logs from any tool
+*.log

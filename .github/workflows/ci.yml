@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+
+# Cancel superseded runs on the same branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Unit tests + assembleDebug
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          # Cache build outputs across runs; safe because the Gradle wrapper
+          # version is pinned via gradle/wrapper/gradle-wrapper.properties.
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.head_ref != 'main' }}
+
+      - name: Run unit tests across all modules
+        run: ./gradlew test --no-daemon --stacktrace
+
+      - name: Assemble debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            **/build/reports/tests/
+            **/build/test-results/
+          retention-days: 7
+
+  bundle-signatures:
+    name: Verify committed bundle signatures
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify every committed *.bundle.sig matches the committed public key
+        # The demo private key (keystore/demo.pem) is intentionally gitignored,
+        # so CI cannot re-sign — but every .bundle.sig in the tree was produced
+        # by a developer running scripts/sign-bundles.sh against keystore/demo.pem
+        # at commit time. This job re-runs the verifier side of the pipeline
+        # against the committed pair and fails CI if anyone hand-edited a bundle
+        # without re-signing, or rotated the demo key without regenerating sigs.
+        run: |
+          set -eu
+          for bundle_dir in app/src/main/assets/bundles app/src/main/assets/ota; do
+            for bundle in "$bundle_dir"/*.bundle; do
+              [ -e "$bundle" ] || continue
+              sig="${bundle}.sig"
+              if [ ! -e "$sig" ]; then
+                echo "::error file=$bundle::missing signature: $sig"
+                exit 1
+              fi
+              if ! openssl dgst -sha256 \
+                  -verify keystore/demo-public.pem \
+                  -signature "$sig" "$bundle"; then
+                echo "::error file=$bundle::signature does not match keystore/demo-public.pem"
+                exit 1
+              fi
+            done
+          done

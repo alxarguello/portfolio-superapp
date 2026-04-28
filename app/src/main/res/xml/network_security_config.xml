@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Production: pin certificates for all API domains -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.demo.com</domain>
+        <domain includeSubdomains="true">auth.demo.com</domain>
+        <domain includeSubdomains="true">obs.demo.com</domain>
+        <pin-set>
+            <!-- Placeholder pins — replace with real SHA-256 digests in production -->
+            <pin digest="SHA-256">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</pin>
+        </pin-set>
+    </domain-config>
+
+    <!-- Debug: allow cleartext for local development -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

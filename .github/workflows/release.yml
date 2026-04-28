@@ -1,0 +1,84 @@
+name: Release
+
+# Triggered by a vX.Y.Z tag push on portfolio-superapp. Builds a debug-signed
+# APK and attaches it to a GitHub Release with a clearly-labeled disclaimer.
+# The matching tag also exists on the develop repo (superapp-demo) — see
+# scripts/publish-to-portfolio.sh, which tags both repos atomically.
+#
+# Why debug-signed: this is a portfolio demo, not a Play Store distribution.
+# The APK is sideload-installable and clearly labeled as such in the release
+# body. Setting up a release keystore would add infra (KEYSTORE_BASE64 secret,
+# password rotation) without changing what the demo actually proves.
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write  # required for action-gh-release to create the Release
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false  # don't cancel a release mid-flight
+
+jobs:
+  build-and-release:
+    name: Build APK + create GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout @ tag
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Resolve version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests (gate)
+        # Same suite the existing CI runs on every push. Re-running here
+        # means we never ship an APK from a tag whose tests don't pass.
+        run: ./gradlew test --no-daemon --stacktrace
+
+      - name: Assemble debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Stage APK with versioned filename
+        run: |
+          mkdir -p release-staging
+          cp app/build/outputs/apk/debug/app-debug.apk \
+             "release-staging/superapp-demo-${{ steps.version.outputs.VERSION }}-debug.apk"
+          ls -la release-staging/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.VERSION }}
+          name: ${{ steps.version.outputs.VERSION }}
+          files: release-staging/superapp-demo-*-debug.apk
+          fail_on_unmatched_files: true
+          body: |
+            ## ${{ steps.version.outputs.VERSION }} — Android SuperApp Demo
+
+            **This is a debug-signed demo build.** I signed it with the AGP debug keystore so it sideloads cleanly for evaluation; it is not Play-Store-distributable. If you want the source, this Release's tag points at the exact commit that produced this APK — the build itself ran in [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+
+            ### Install (sideload)
+            ```bash
+            adb install superapp-demo-${{ steps.version.outputs.VERSION }}-debug.apk
+            ```
+
+            ### What's in the box
+            See [README.md](https://github.com/${{ github.repository }}/blob/${{ steps.version.outputs.VERSION }}/README.md) for the architecture overview, [ARCHITECTURE.md](https://github.com/${{ github.repository }}/blob/${{ steps.version.outputs.VERSION }}/ARCHITECTURE.md) for the technical spec, and [EXECUTION_PLAN.md](https://github.com/${{ github.repository }}/blob/${{ steps.version.outputs.VERSION }}/EXECUTION_PLAN.md) for the phase-by-phase build plan.
+
+            ### Provenance
+            - Source tag (develop): [`${{ steps.version.outputs.VERSION }}`](https://github.com/alxarguello/superapp-demo/releases/tag/${{ steps.version.outputs.VERSION }}) on `superapp-demo`
+            - Build environment: GitHub-hosted `ubuntu-latest`, JDK 17 (Temurin), Gradle wrapper 8.7

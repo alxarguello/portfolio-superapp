@@ -1,0 +1,6 @@
+// SUPERAPP-BUNDLE-META v2
+// bundleId=shop
+// OTA-staged demo payload for shop v2. The native stub renders a v2
+// badge + "OTA-staged" indicator when this bundle is resolved (via
+// BundleLoader.resolveBundle returning the filesDir path after the
+// OTA pipeline atomically stages it).
